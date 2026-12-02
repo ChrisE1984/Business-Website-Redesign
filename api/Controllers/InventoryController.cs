@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using api.dtos;
 using api.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -41,6 +37,31 @@ namespace api.Controllers
             InventoryResponseDto inventory = await _services.CreateAsync(dto);
 
             return CreatedAtAction (nameof (GetByID), new {id = inventory.Id}, inventory);
+        }
+
+        [HttpPut("Update/{id}")]
+       public async Task<ActionResult<InventoryResponseDto>> Update (int id, [FromBody] UpdateInventoryDto dto)
+        {
+            InventoryResponseDto? inventory = await _services.UpdateAsync(id,dto);
+
+            if(inventory is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(inventory);
+        }
+                [HttpDelete("Delete/{id}")]
+
+        public async Task<IActionResult> Delete (int id)
+        {
+            bool isDeleted = await _services.DeleteAsync(id);
+
+            if (!isDeleted)
+            {
+                return NotFound();
+            }
+            return NoContent();
         }
     }
 }
